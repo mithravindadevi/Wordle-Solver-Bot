@@ -194,8 +194,34 @@ button:disabled {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
     gap: 18px;
+}
+
+.stat-card.wide {
+    grid-column: 1 / -1;
+}
+
+.dist-list {
+    margin-top: 10px;
+}
+
+.dist-row {
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    background: #0d1425;
+    border: 1px solid #252d42;
+    border-radius: 7px;
+    color: #aab5cc;
+    font-size: 14px;
+}
+
+.benchmark-status {
+    margin-top: 20px;
+}
+
+.benchmark-section .section-heading button {
+    flex-shrink: 0;
 }
 
 .stat-card {
@@ -288,7 +314,6 @@ footer {
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-
     .section-heading {
         align-items: flex-start;
     }

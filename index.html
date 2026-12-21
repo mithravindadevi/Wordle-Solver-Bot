@@ -22,11 +22,11 @@
             <section class="game-section">
                 <div class="section-heading">
                     <div>
-                        <h2>Wordle Game</h2>
-                        <p>Watch the bot solve the puzzle</p>
+                        <h2>Live Wordle Game</h2>
+                        <p>The bot registers, plays and solves a real API game</p>
                     </div>
                     <div class="attempt-counter">
-                        Attempts <span id="attempt-count">0 / 5</span>
+                        Attempts <span id="attempt-count">0 / 6</span>
                     </div>
                 </div>
 
@@ -35,6 +35,9 @@
                 <div class="controls">
                     <button id="start-button" class="primary-button">
                         ▶ Start Solver
+                    </button>
+                    <button id="auto-button" class="secondary-button">
+                        ⏩ Play Full Game
                     </button>
                     <button id="reset-button" class="secondary-button">
                         ↻ Reset
@@ -50,8 +53,8 @@
             <section class="statistics">
                 <div class="section-heading">
                     <div>
-                        <h2>Performance Statistics</h2>
-                        <p>Solver performance overview</p>
+                        <h2>Live Portal Statistics</h2>
+                        <p>Games played through this portal</p>
                     </div>
                 </div>
 
@@ -79,6 +82,69 @@
                         <p class="stat-label">Win Rate</p>
                         <h3 id="win-rate">0%</h3>
                     </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon purple">🎯</div>
+                        <p class="stat-label">Avg Guesses</p>
+                        <h3 id="avg-guesses">0</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">⏱️</div>
+                        <p class="stat-label">Avg Guesses When Won</p>
+                        <h3 id="avg-guesses-won">0</h3>
+                    </div>
+                </div>
+            </section>
+
+            <section class="statistics benchmark-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Offline Benchmark</h2>
+                        <p>1,000 simulated games using the same solver</p>
+                    </div>
+                    <button id="run-benchmark-button" class="primary-button">
+                        ▶ Run 1,000-Game Benchmark
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">🎮</div>
+                        <p class="stat-label">Simulated Games</p>
+                        <h3 id="bench-games">–</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">🏆</div>
+                        <p class="stat-label">Wins</p>
+                        <h3 id="bench-wins">–</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">📊</div>
+                        <p class="stat-label">Win Rate</p>
+                        <h3 id="bench-win-rate">–</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">🎯</div>
+                        <p class="stat-label">Avg Guesses</p>
+                        <h3 id="bench-avg">–</h3>
+                    </div>
+
+                    <div class="stat-card wide">
+                        <div class="stat-icon green">📈</div>
+                        <p class="stat-label">Wins by Guess Count</p>
+                        <div id="bench-distribution" class="dist-list">
+                            <div class="dist-row">No benchmark run yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-box benchmark-status">
+                    <span class="status-icon">●</span>
+                    <p id="bench-status">Benchmark has not been run yet</p>
                 </div>
             </section>
 
@@ -93,7 +159,7 @@
         </main>
 
         <footer>
-            <p>Wordle Solver Bot | Python Algorithm & Web Dashboard</p>
+            <p>Wordle Solver Bot | Python Algorithm &amp; Web Portal</p>
         </footer>
     </div>
 

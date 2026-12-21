@@ -1,11 +1,15 @@
 
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from solver.wordle_solver import (
     load_words,
     get_feedback,
     filter_candidates,
-    select_guess
+    select_guess,
 )
 
 
@@ -26,6 +30,11 @@ class TestWordleSolver(unittest.TestCase):
 
         for symbol in feedback:
             self.assertIn(symbol, "RYG")
+
+    def test_get_feedback_repeated_letters(self):
+        feedback = get_feedback("eerie", "eeeee")
+
+        self.assertEqual(feedback, "GGRRG")
 
     def test_filter_candidates(self):
         answer = "apple"

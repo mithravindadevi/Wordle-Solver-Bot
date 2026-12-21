@@ -1,138 +1,141 @@
 # Wordle Solver Bot
 
-## Project Overview
+An automated bot that solves Wordle games provided by the Wordle API at
+`https://wordle-api.we4shakthi.in`. The bot registers itself, creates a game,
+submits guesses, interprets the R/Y/G feedback and narrows down the candidate
+words until it finds the answer. A Flask-free web portal (Python standard
+library only) exposes the bot as a dashboard with live games and performance
+statistics.
 
-The **Wordle Solver Bot** is a Python-based project that aims to automatically solve Wordle games by selecting appropriate guesses based on previous feedback.
-
-The bot uses a predefined five-letter word list and a candidate-filtering algorithm to narrow down possible answers after each guess. It handles repeated letters correctly and selects subsequent guesses using letter-frequency scoring.
-
-The project integrates a solver algorithm with a Wordle API to automate gameplay and evaluate the bot's performance.
-
-## Objectives
-
-- Develop an algorithm to solve five-letter Wordle puzzles.
-- Load and process a predefined word list.
-- Generate accurate feedback for each guess.
-- Filter candidate words based on Wordle feedback.
-- Select suitable guesses using letter-frequency scoring.
-- Integrate the solver with the Wordle API.
-- Evaluate the solver's performance through simulations.
+This is not a client for humans to play Wordle. Every guess is chosen by the
+solver algorithm; the web page only visualizes what the bot did.
 
 ## Project Structure
 
 ```text
 batch2-ssc-project-5/
 │
-├── api/
-│   ├── __init__.py
-│   └── api_client.py
+├── app.py                    # Web portal server (port 8000 by default)
+├── api.py                    # Wordle API client (register/create/guess)
+├── game.py                   # Solver-driven game engine
+├── requirements.txt          # Python dependencies (requests)
+├── words.txt                 # Official five-letter answer list (12,974 words)
 │
 ├── solver/
-│   └── wordle_solver.py
+│   ├── __init__.py
+│   └── wordle_solver.py      # Feedback, filtering and guess selection
 │
 ├── testing/
 │   ├── __init__.py
-│   └── performance.py
+│   ├── simulation.py         # Offline benchmark + live simulation runner
+│   ├── statistics.py         # Win rate, average guesses, distributions
+│   ├── test_api.py           # Unit tests for the API client
+│   └── test_solver.py        # Unit tests for the solver
 │
-├── words.txt
-├── test_solver.py
-├── main.py
-├── requirements.txt
-├── README.md
-└── .gitignore
+├── index.html                # Dashboard page served by the portal
+├── script.js                 # Dashboard logic (calls the portal API)
+├── style.css                 # Dashboard styling
+└── stats.json                # Cached benchmark results (generated)
 ```
 
-*Note: The API, testing and main application files represent the planned team integration structure.*
+## Technologies
 
-## Technologies Used
+- Python 3 (standard library HTTP server, `requests` for the Wordle API)
+- Vanilla HTML/CSS/JavaScript dashboard
+- Git and GitLab for version control
 
-- **Programming Language:** Python
-- **Version Control:** Git
-- **Repository Hosting:** GitLab
-- **Development Environment:** Visual Studio Code
-- **API Integration:** Python HTTP client
-- **Testing:** Python testing utilities
+## Setup
+
+```bash
+git clone <repository-url>
+cd batch2-ssc-project-5
+
+python3 -m pip install -r requirements.txt
+```
+
+`requests` is the only dependency. The portal itself uses the standard library,
+so no web framework install is needed.
+
+## Running the Web Portal
+
+```bash
+python3 app.py            # serves on http://localhost:8000
+python3 app.py --port 8080
+```
+
+Open `http://localhost:8000` in a browser. The dashboard offers:
+
+- **Start Solver**: registers the bot, creates a real API game and plays it one
+  guess at a time so you can watch the solver think.
+- **Play Full Game**: plays a complete game immediately and shows all rows.
+- **Live Portal Statistics**: wins, losses, win rate and average guesses for
+  the games played through the portal.
+- **Run 1,000-Game Benchmark**: runs the offline benchmark described below and
+  displays the results, which are cached in `stats.json`.
+
+### Portal HTTP API
+
+| Method | Path                 | Purpose                                        |
+|--------|----------------------|------------------------------------------------|
+| GET    | `/`                  | Dashboard page                                 |
+| GET    | `/api/health`        | Service check with word count and guess limit  |
+| POST   | `/api/game/new`      | Register bot and create a live game             |
+| POST   | `/api/game/step`     | Submit one solver guess for a token             |
+| POST   | `/api/game/auto`     | Play a whole live game and return every step    |
+| GET    | `/api/live-stats`    | Statistics for portal-played live games         |
+| POST   | `/api/stats/run`     | Start the offline benchmark in the background   |
+| GET    | `/api/stats`         | Benchmark status and cached results             |
+
+## Running Simulations from the Command Line
+
+```bash
+python3 -m testing.simulation --mode offline --games 1000
+python3 -m testing.simulation --mode live --games 10
+```
+
+The offline benchmark picks answers from `words.txt`, generates feedback
+locally with the same solver functions the live bot uses, and reports the
+statistics. The live mode registers the bot once and replays real games
+against the API with `overwrite: true`.
+
+## Running the Tests
+
+```bash
+python3 -m testing.test_solver
+python3 -m testing.test_api
+```
+
+Both suites also work when executed directly (`python3 testing/test_solver.py`)
+thanks to the repository-root path bootstrap.
 
 ## Solver Algorithm
 
-The solver consists of the following main functions:
+1. **`load_words()`** reads the official word list, keeps valid five-letter
+   words and removes duplicates.
+2. **`get_feedback()`** computes R/Y/G feedback with a two-pass approach so
+   repeated letters are scored the same way the API scores them.
+3. **`filter_candidates()`** keeps only the words that would produce exactly
+   the feedback the API returned for the last guess.
+4. **`select_guess()`** ranks the remaining candidates by letter frequency and
+   positional frequency and submits the highest-scoring word.
 
-### 1. Load Words – `load_words()`
+The game limit reported by the API is six guesses, which the engine respects.
 
-Loads the predefined five-letter word list from `words.txt`, removes invalid entries and eliminates duplicate words.
+## Performance
 
-### 2. Generate Feedback – `get_feedback()`
+Benchmark: 1,000 offline games with a fixed seed, six guesses per game.
 
-Compares the guessed word with the actual answer and generates feedback:
+- Wins: 889 / 1000 (88.9% win rate)
+- Average guesses per game: 4.53
+- Wins by guess count: 3 guesses: 154, 4: 356, 5: 252, 6: 115
 
-| Symbol | Meaning |
-|---|---|
-| G | Correct letter in the correct position |
-| Y | Correct letter in the wrong position |
-| R | Letter not available in the remaining answer |
-
-The function handles repeated letters using a two-pass approach.
-
-### 3. Filter Candidates – `filter_candidates()`
-
-Filters the list of possible answers by retaining only words that produce the same feedback as the submitted guess.
-
-### 4. Select Guess – `select_guess()`
-
-Uses letter-frequency and positional-frequency scoring to select a suitable candidate from the remaining possible words.
+The benchmark is reproducible through the portal button or
+`python3 -m testing.simulation --games 1000`.
 
 ## Team Responsibilities
 
 | Team Member | Responsibility |
 |---|---|
-| Member 1 | Wordle API integration |
-| Member 2 | Wordle-solving algorithm |
-| Member 3 | Testing, simulation and performance evaluation |
-
-## Installation and Setup
-
-### Prerequisites
-
-- Python 3 installed
-- Git installed
-- Access to the project repository
-
-### Clone the Repository
-
-```bash
-git clone <repository-url>
-cd batch2-ssc-project-5
-```
-
-### Run the Solver Tests
-
-```bash
-python3 test_solver.py
-```
-
-The test script checks word loading, feedback generation, candidate filtering, guess selection and repeated-letter handling.
-
-## Expected Functionality
-
-The completed project is intended to:
-
-1. Register the bot with the Wordle API.
-2. Create a new Wordle game.
-3. Retrieve or initialize the available candidate words.
-4. Select a guess using the solver algorithm.
-5. Submit the guess and receive feedback.
-6. Filter the remaining candidates.
-7. Repeat until the game is solved or the guess limit is reached.
-8. Record and evaluate the results.
-
-## Future Enhancements
-
-- Improve guess selection using information-gain or entropy-based scoring.
-- Optimize candidate filtering for faster execution.
-- Evaluate performance over a large number of games.
-- Generate detailed performance statistics and reports.
-- Improve API error handling and integration.
-
-## Conclusion
-
-The Wordle Solver Bot combines word filtering, feedback processing and frequency-based guess selection to develop an automated Wordle-solving system. The
+| Member 1 | Wordle API client and live game integration |
+| Member 2 | Solver algorithm (feedback, filtering, guess selection) |
+| Member 3 | Testing, simulation, statistics and web portal |
