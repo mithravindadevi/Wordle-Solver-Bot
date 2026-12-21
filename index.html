@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordle Solver Bot | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+
+        <header class="header">
+            <div class="logo">WORDLE <span>BOT</span></div>
+            <p>AI-Powered Word Guessing Engine</p>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Solver Dashboard
+            </div>
+        </header>
+
+        <main>
+            <section class="game-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Wordle Game</h2>
+                        <p>Watch the bot solve the puzzle</p>
+                    </div>
+                    <div class="attempt-counter">
+                        Attempts <span id="attempt-count">0 / 5</span>
+                    </div>
+                </div>
+
+                <div id="board" class="board"></div>
+
+                <div class="controls">
+                    <button id="start-button" class="primary-button">
+                        ▶ Start Solver
+                    </button>
+                    <button id="reset-button" class="secondary-button">
+                        ↻ Reset
+                    </button>
+                </div>
+
+                <div class="status-box">
+                    <span class="status-icon">●</span>
+                    <p id="status">Ready to start the bot</p>
+                </div>
+            </section>
+
+            <section class="statistics">
+                <div class="section-heading">
+                    <div>
+                        <h2>Performance Statistics</h2>
+                        <p>Solver performance overview</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">🎮</div>
+                        <p class="stat-label">Games Played</p>
+                        <h3 id="games-played">0</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">🏆</div>
+                        <p class="stat-label">Wins</p>
+                        <h3 id="wins">0</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">✖</div>
+                        <p class="stat-label">Losses</p>
+                        <h3 id="losses">0</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">📊</div>
+                        <p class="stat-label">Win Rate</p>
+                        <h3 id="win-rate">0%</h3>
+                    </div>
+                </div>
+            </section>
+
+            <section class="legend-section">
+                <h3>Feedback Guide</h3>
+                <div class="legend">
+                    <div><span class="legend-tile green"></span> Correct letter and position</div>
+                    <div><span class="legend-tile yellow"></span> Correct letter, wrong position</div>
+                    <div><span class="legend-tile grey"></span> Letter not in word</div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Wordle Solver Bot | Python Algorithm & Web Dashboard</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
