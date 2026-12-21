@@ -1,0 +1,164 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #121213;
+    color: #ffffff;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+header {
+    text-align: center;
+    padding: 25px 0;
+    border-bottom: 1px solid #3a3a3c;
+}
+
+header h1 {
+    font-size: 30px;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #a0a0a0;
+    margin-top: 10px;
+}
+
+.game-section,
+.statistics {
+    margin-top: 35px;
+    padding: 25px;
+    background: #1c1c1e;
+    border-radius: 12px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(5, 60px);
+    gap: 8px;
+    justify-content: center;
+    margin: 25px 0;
+}
+
+.tile {
+    width: 60px;
+    height: 60px;
+    border: 2px solid #3a3a3c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.green {
+    background: #538d4e;
+    border-color: #538d4e;
+}
+
+.yellow {
+    background: #b59f3b;
+    border-color: #b59f3b;
+}
+
+.grey {
+    background: #3a3a3c;
+    border-color: #3a3a3c;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    background: #538d4e;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #65a65f;
+}
+
+#reset-button {
+    background: #444446;
+}
+
+#reset-button:hover {
+    background: #5a5a5c;
+}
+
+#status {
+    text-align: center;
+    color: #bdbdbd;
+    margin-top: 20px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.stat-card {
+    text-align: center;
+    background: #29292b;
+    padding: 20px 10px;
+    border-radius: 8px;
+}
+
+.stat-card h3 {
+    color: #bdbdbd;
+    font-size: 14px;
+}
+
+.stat-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 15px;
+    color: #65a65f;
+}
+
+@media (max-width: 600px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .board {
+        grid-template-columns: repeat(5, 48px);
+    }
+
+    .tile {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+}
