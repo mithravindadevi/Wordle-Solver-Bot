@@ -1,20 +1,19 @@
 {
   "games": 1000,
-  "started": "2026-12-21 09:35:59",
+  "started": "2026-12-21 10:14:32",
   "stats": {
     "total_games": 1000,
-    "wins": 889,
-    "losses": 111,
-    "win_rate": 88.9,
-    "average_guesses": 4.53,
-    "average_guesses_when_won": 4.34,
+    "wins": 997,
+    "losses": 3,
+    "win_rate": 99.7,
+    "average_guesses": 4.17,
+    "average_guesses_when_won": 4.17,
     "distribution": {
-      "1": 1,
-      "2": 11,
-      "3": 154,
-      "4": 356,
-      "5": 252,
-      "6": 115
+      "2": 12,
+      "3": 165,
+      "4": 518,
+      "5": 248,
+      "6": 54
     }
   }
 }

@@ -8,9 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import game
 from solver.wordle_solver import (
-    get_feedback,
+    get_feedback_lenient,
     filter_candidates,
-    select_guess,
+    choose_guess,
 )
 from testing.statistics import display_statistics
 
@@ -43,16 +43,25 @@ def simulate_offline(number_of_games=1000, seed=42):
         won = False
 
         for _ in range(MAX_GUESSES):
-            guess = select_guess(candidates)
+            guesses_left = MAX_GUESSES - guesses_used
+
+            guess = choose_guess(candidates, guesses_left)
             guesses_used += 1
 
-            feedback = get_feedback(answer, guess)
+            feedback = get_feedback_lenient(answer, guess)
 
             if feedback == "GGGGG":
                 won = True
                 break
 
-            candidates = filter_candidates(candidates, guess, feedback)
+            candidates = [
+                word for word in filter_candidates(
+                    candidates,
+                    guess,
+                    feedback
+                )
+                if word != guess.lower()
+            ]
 
             if not candidates:
                 break

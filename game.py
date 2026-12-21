@@ -5,8 +5,9 @@ import requests
 import api
 from solver.wordle_solver import (
     load_words,
+    get_feedback_lenient,
     filter_candidates,
-    select_guess,
+    choose_guess,
 )
 
 MAX_GUESSES = 6
@@ -70,7 +71,9 @@ def apply_step(state: dict) -> dict:
         }
 
     try:
-        guess = select_guess(state["candidates"])
+        guesses_left = MAX_GUESSES - state["guesses_used"]
+
+        guess = choose_guess(state["candidates"], guesses_left)
 
         response_data = api.submit_guess(
             state["bot_id"],
@@ -79,6 +82,31 @@ def apply_step(state: dict) -> dict:
         )
 
         feedback = api.parse_feedback(response_data)
+
+    except requests.HTTPError as error:
+        state["finished"] = True
+        state["won"] = False
+
+        if "exceeded" in str(error).lower():
+            return {
+                "guess": None,
+                "feedback": None,
+                "done": True,
+                "won": False,
+                "guesses_used": state["guesses_used"],
+                "message": "Out of guesses. The bot did not solve this game."
+            }
+
+        state["error"] = str(error)
+
+        return {
+            "guess": None,
+            "feedback": None,
+            "done": True,
+            "won": False,
+            "guesses_used": state["guesses_used"],
+            "error": str(error)
+        }
 
     except (requests.RequestException, ValueError) as error:
         state["finished"] = True
@@ -103,15 +131,24 @@ def apply_step(state: dict) -> dict:
         state["finished"] = True
         state["won"] = is_game_won(feedback)
     else:
-        state["candidates"] = filter_candidates(
-            state["candidates"],
-            guess,
-            feedback
-        )
+        previous_candidates = state["candidates"]
+
+        state["candidates"] = [
+            word for word in filter_candidates(
+                previous_candidates,
+                guess,
+                feedback
+            )
+            if word != guess.lower()
+        ]
 
         if not state["candidates"]:
-            state["finished"] = True
-            state["won"] = False
+            # Never abandon the game early: retry with the words that
+            # survived the previous round, minus the guess just made.
+            state["candidates"] = [
+                word for word in previous_candidates
+                if word != guess.lower()
+            ]
 
     return {
         "guess": guess.upper(),

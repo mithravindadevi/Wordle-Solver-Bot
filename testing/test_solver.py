@@ -8,8 +8,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from solver.wordle_solver import (
     load_words,
     get_feedback,
+    get_feedback_lenient,
     filter_candidates,
+    filter_candidates_lenient,
     select_guess,
+    choose_guess,
 )
 
 
@@ -52,6 +55,53 @@ class TestWordleSolver(unittest.TestCase):
 
         self.assertIn("apple", filtered)
         self.assertEqual(filtered, ["apple"])
+
+    def test_filter_candidates_lenient_fallback(self):
+        # "GGYYG" cannot be produced by strict duplicate scoring for any
+        # word, so filtering must fall back to lenient constraints and
+        # still keep the real answer.
+        candidates = ["eerie", "erect", "elite"]
+
+        filtered = filter_candidates(candidates, "eeeee", "GGYYG")
+
+        self.assertEqual(filtered, ["eerie"])
+
+    def test_filter_candidates_lenient_constraints(self):
+        # API-style lenient feedback for the guess "natty": the repeated
+        # T is marked Y even though the answer holds it elsewhere.
+        candidates = ["natty", "tanta", "tacos", "ninth"]
+
+        filtered = filter_candidates_lenient(
+            candidates,
+            "natty",
+            "YGYGR"
+        )
+
+        self.assertEqual(filtered, ["tanta"])
+
+    def test_get_feedback_lenient_duplicates(self):
+        # The API marks every occurrence of a present letter as Y/G.
+        feedback = get_feedback_lenient("natty", "natty")
+
+        self.assertEqual(feedback, "GGGGG")
+
+        feedback = get_feedback_lenient("vigas", "agmas")
+
+        self.assertEqual(feedback, "YYRGG")
+
+    def test_choose_guess_enumeration(self):
+        # With at least as many guesses left as candidates, the guess must
+        # come from the candidates so the game can be won by enumeration.
+        candidates = ["apple", "angle", "amble"]
+
+        guess = choose_guess(candidates, guesses_left=3)
+
+        self.assertIn(guess, candidates)
+
+    def test_choose_guess_single_candidate(self):
+        guess = choose_guess(["apple"], guesses_left=6)
+
+        self.assertEqual(guess, "apple")
 
     def test_select_guess(self):
         words = ["apple", "angle", "amble", "apply"]
