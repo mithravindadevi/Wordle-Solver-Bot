@@ -3,6 +3,7 @@ const board = document.getElementById("board");
 const startButton = document.getElementById("start-button");
 const resetButton = document.getElementById("reset-button");
 const statusText = document.getElementById("status");
+const attemptCount = document.getElementById("attempt-count");
 
 const gamesPlayed = document.getElementById("games-played");
 const wins = document.getElementById("wins");
@@ -20,6 +21,7 @@ const sampleResults = [
 let totalGames = 0;
 let totalWins = 0;
 let totalLosses = 0;
+let running = false;
 
 function createBoard() {
     board.innerHTML = "";
@@ -31,6 +33,8 @@ function createBoard() {
             board.appendChild(tile);
         }
     }
+
+    attemptCount.textContent = "0 / 5";
 }
 
 function displayGuess(guess, feedback, row) {
@@ -40,6 +44,7 @@ function displayGuess(guess, feedback, row) {
         const tile = tiles[row * 5 + column];
 
         tile.textContent = guess[column];
+        tile.classList.add("filled");
 
         if (feedback[column] === "G") {
             tile.classList.add("green");
@@ -49,6 +54,8 @@ function displayGuess(guess, feedback, row) {
             tile.classList.add("grey");
         }
     }
+
+    attemptCount.textContent = `${row + 1} / 5`;
 }
 
 function updateStatistics(won) {
@@ -68,29 +75,47 @@ function updateStatistics(won) {
         ((totalWins / totalGames) * 100).toFixed(1) + "%";
 }
 
-function startGame() {
+async function startGame() {
+    if (running) {
+        return;
+    }
+
+    running = true;
+    startButton.disabled = true;
     createBoard();
 
     statusText.textContent = "Bot is solving the Wordle...";
 
     let won = false;
 
-    sampleResults.forEach((result, row) => {
+    for (let row = 0; row < sampleResults.length; row++) {
+        const result = sampleResults[row];
+
         displayGuess(result.guess, result.feedback, row);
+
+        await new Promise(resolve => setTimeout(resolve, 650));
 
         if (result.feedback === "GGGGG") {
             won = true;
+            break;
         }
-    });
+    }
 
     statusText.textContent = won
-        ? "Bot won the game!"
-        : "Bot lost! Maximum guesses reached.";
+        ? "Bot solved the puzzle successfully!"
+        : "Puzzle complete. Bot did not solve this sample game.";
 
     updateStatistics(won);
+
+    running = false;
+    startButton.disabled = false;
 }
 
 function resetGame() {
+    if (running) {
+        return;
+    }
+
     createBoard();
     statusText.textContent = "Ready to start the bot";
 }
